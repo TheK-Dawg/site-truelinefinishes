@@ -18,9 +18,9 @@ const schema = [
   <PageHero h1="Painting and Decorating Resources, Town by Town" lead="Answers to the questions people ask before a room, a house or business premises is decorated." image={image('room-dust-sheets-0085')} />
   <Reviews />
   {articles.length > 0
-    ? <ArticlesPreview heading="All Resources" lead="Service by service and town by town." limit={999} />
+    ? <ArticlesPreview heading="All Resources" lead="" limit={999} />
     : <section class="section"><div class="container"><p class="rs__empty">The first resources are being written. In the meantime, the service pages below explain each kind of work and how a job runs.</p></div></section>}
-  <ServicesGrid heading="The Five Services These Resources Cover" />
+  <ServicesGrid heading="Painting, Decorating and Fencing for Homes and Businesses" lead="Rooms inside, the outside of the house, wallpaper, business premises and the garden fence, with sanding, filling and caulking part of every painting job." />
   <QuoteForm />
 </Base>
 <style>.rs__empty { max-width: 70ch; font-size: var(--fs-lg); color: var(--text-primary); }</style>

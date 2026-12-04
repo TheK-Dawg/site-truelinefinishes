@@ -20,7 +20,7 @@
 import { services } from '../data/site';
 import Icon from './Icon.astro';
 interface Props { heading?: string; lead?: string; formless?: boolean; panel?: boolean; allLink?: boolean }
-const { heading = 'Painting and Decorating, Inside and Out', lead = 'Six services, one standard of preparation and finish, for homes and businesses.', formless = false, panel = false, allLink = false } = Astro.props;
+const { heading = 'Painting and Decorating, Inside and Out', lead = 'Rooms inside, the outside of the house, wallpaper, business premises and the garden fence, with sanding, filling and caulking part of every painting job.', formless = false, panel = false, allLink = false } = Astro.props;
 ---
 <section class:list={['sv section section-services', panel && 'section--panel']} id="services" data-section="services">
   <div class="container">
