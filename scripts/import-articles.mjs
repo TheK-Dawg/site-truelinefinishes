@@ -19,16 +19,30 @@
 // Nothing is written here that the engine did not write. An accepted article WITHOUT such a box is
 // reported loudly, because it will not pass the gate until someone looks at it.
 //
-// Usage: node scripts/import-articles.mjs <run> [--engine /root/audit/claude-seo-engine] [--publish a,b]
+// THIS SITE'S OWN LAWS (7 Dec 2026, first real batch, month-2026-12: 42 articles failed `scripts/audit.mjs`
+// 275 times). Three more things happen here, all additive to the above:
+//   * the title is rebuilt as "<Service> in <Town> | TrueLine Finishes" and the owner's name becomes
+//     the role ("the owner of TrueLine Finishes") - Round 5, see scripts/lib/article-rewrite.mjs, which
+//     also fails the import loudly if a name or a dangling video reference survives;
+//   * a page WRITTEN BY HAND at build time (engine.runId "site-build-*", the three live pages in
+//     ARTICLE-PUBLICATION-CONTRACT.md section 6) is never overwritten by an engine article that shares
+//     its URL. The engine's version of those three slugs replacing the live copy is the operator's
+//     decision, not this script's: pass --replace-hand-written <slug,...> only on his word;
+//   * a --publish slug that is not in the batch is an error, not a silent no-op.
+//
+// Usage: node scripts/import-articles.mjs <run> [--engine /root/audit/claude-seo-engine] [--publish a,b] [--replace-hand-written a,b]
 import fs from 'node:fs';
 import path from 'node:path';
+import { rewriteForSite } from './lib/article-rewrite.mjs';
 
 const args = process.argv.slice(2);
 const RUN = args[0];
 const opt = (k, d) => { const i = args.indexOf(k); return i > -1 ? args[i + 1] : d; };
-if (!RUN) { console.error('usage: node scripts/import-articles.mjs <run> [--engine dir] [--publish slug,slug]'); process.exit(2); }
+if (!RUN) { console.error('usage: node scripts/import-articles.mjs <run> [--engine dir] [--publish slug,slug] [--replace-hand-written slug,slug]'); process.exit(2); }
 const ENGINE = opt('--engine', '/root/audit/claude-seo-engine');
 const PUBLISH = new Set((opt('--publish', '') || '').split(',').filter(Boolean));
+const REPLACE_HAND_WRITTEN = new Set((opt('--replace-hand-written', '') || '').split(',').filter(Boolean));
+const HAND_WRITTEN = /^site-build/; // engine.runId of the pages written by hand at build time
 const DIR = path.join(ENGINE, 'clients/truelinefinishes.com', RUN, 'work');
 const OUT = new URL('../src/data/articles.json', import.meta.url).pathname;
 const HUBS = ['painting-and-decorating', 'interior-painting', 'exterior-painting', 'wallpapering', 'commercial-painting-and-decorating', 'fencing'];
@@ -48,6 +62,13 @@ for (const n of ranks) {
   const hub = ctx.row.serviceSlug;
   if (!HUBS.includes(hub)) throw new Error(`rank ${n}: unknown hub ${hub}`);
   const slug = String(out.slug).replace(/^\/|\/$/g, '');
+  const prev = bySlug.get(slug);
+  // A page written by hand at build time is live and approved. An engine article that happens to share
+  // its URL does not replace it: nothing is read, nothing is written, and the skip is loud.
+  if (prev && HAND_WRITTEN.test(String(prev.engine?.runId)) && !REPLACE_HAND_WRITTEN.has(slug)) {
+    console.log(`SKIP rank ${n} ${slug}: a hand-written live page (engine.runId "${prev.engine.runId}") is kept as it is; --replace-hand-written ${slug} replaces it, on the operator's word only`);
+    continue;
+  }
   // Lift the engine's "Quick Answer" box out of the intro and into the site's Quick Rundown bullets.
   let rundown = [];
   let introHtml = out.introHtml;
@@ -60,18 +81,23 @@ for (const n of ranks) {
 
   const html = `${introHtml}\n${out.bodyHtml}`
     .replace(/href="https:\/\/(www\.)?truelinefinishes\.com\//g, 'href="/')
-    .replace(/href="\/((?:painting-and-decorating|interior-painting|exterior-painting|wallpapering|commercial-painting-and-decorating)-[a-z0-9-]+)\/"/g, 'href="/resources/$1/"');
+    .replace(/href="\/((?:painting-and-decorating|interior-painting|exterior-painting|wallpapering|commercial-painting-and-decorating|fencing)-[a-z0-9-]+)\/"/g, 'href="/resources/$1/"');
   let faqs = [];
   try { const j = JSON.parse(out.schemaJsonLd); faqs = (j.mainEntity || []).map((q) => ({ q: q.name, a: q.acceptedAnswer?.text ?? '' })); } catch { /* no FAQ schema */ }
-  const prev = bySlug.get(slug);
+  // This site's wording: brand-last title, the owner as a role, no dangling video line (Round 5).
+  // Runs AFTER the rundown lift above, because the Quick Answer bullets carry the name too.
+  const rw = rewriteForSite({ slug, html, rundown, faqs, summary: out.hero, description: out.metaDescription, pageTitle: out.pageTitle });
   bySlug.set(slug, {
     slug, hub, town: out.town, status: PUBLISH.has(slug) || prev?.status === 'published' ? 'published' : 'review',
-    title: out.pageTitle, metaTitle: out.seoTitle, description: out.metaDescription, summary: out.hero,
-    hero: HERO[hub], bodyHtml: html, rundown, faqs,
+    title: out.pageTitle, metaTitle: rw.metaTitle, description: rw.description, summary: rw.summary,
+    hero: HERO[hub], bodyHtml: rw.html, rundown: rw.rundown, faqs: rw.faqs,
     engine: { runId: RUN, rank: n, source: `${DIR}/rank-${n}-article-out.json` },
   });
-  console.log(`rank ${n}: ${slug} (${res.measured?.wordCount ?? '?'} words, ${faqs.length} FAQs)`);
+  console.log(`rank ${n}: ${slug} (${res.measured?.wordCount ?? '?'} words, ${faqs.length} FAQs; owner name -> role in ${rw.tally.renamed} sentence(s), ${rw.tally.deleted} dangling sentence(s) dropped${rw.tally.faqSectionDropped ? ', duplicate body FAQ section dropped' : ''})`);
 }
-for (const s of PUBLISH) if (bySlug.has(s)) bySlug.get(s).status = 'published';
+for (const s of PUBLISH) {
+  if (!bySlug.has(s)) throw new Error(`--publish ${s}: no such article in src/data/articles.json or in this batch; nothing was written`);
+  bySlug.get(s).status = 'published';
+}
 fs.writeFileSync(OUT, `${JSON.stringify([...bySlug.values()], null, 1)}\n`);
 console.log(`wrote ${bySlug.size} articles -> src/data/articles.json`);

@@ -13,6 +13,7 @@
     "brand": "node scripts/brand.mjs",
     "articles:import": "node scripts/import-articles.mjs",
     "articles:pool": "node scripts/article-pool.mjs",
+    "articles:selftest": "node scripts/article-rewrite-selftest.mjs",
     "audit": "node scripts/audit.mjs",
     "check": "node scripts/check.mjs",
     "gate": "node scripts/token-gate.mjs",

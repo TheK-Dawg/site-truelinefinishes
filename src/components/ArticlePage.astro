@@ -18,7 +18,7 @@ import Icon from './Icon.astro';
 import { articles, articleUrl, articlePhotoPool } from '../data/articles';
 import { business, services, image } from '../data/site';
 import { stripTags } from '../lib/links';
-import { normaliseArticleBody } from '../lib/article-body.js';
+import { normaliseArticleBody, unlinkUnpublished } from '../lib/article-body.js';
 
 interface Props { article: import('../data/articles').Article }
 const { article } = Astro.props;
@@ -56,7 +56,10 @@ const sections = parts.map((p, n) => {
 // The engine's HTML in this site's own markup: its hard-coded CTA block rebuilt as the site's pill
 // buttons with Brandon's number, and every inline style dropped (which also removes the left-border
 // accents the house law of 30 Sep 2026 bans). See src/lib/article-body.js for what and why.
-const body = normaliseArticleBody(`${intro}${sections.join('\n')}`, business);
+// A link to a sibling that is still at "review" is dropped here (its words stay) and comes back in the
+// build that publishes the sibling; `articles` is already the published set.
+const published = new Set(articles.map((a) => a.slug));
+const body = normaliseArticleBody(`${intro}${sections.join('\n')}`, business, { published });
 
 const sameHub = articles.filter((a) => a.hub === article.hub && a.slug !== article.slug).slice(0, 6);
 const sameTown = articles.filter((a) => a.town === article.town && a.slug !== article.slug);
@@ -85,14 +88,14 @@ const schema = [
         {article.rundown && article.rundown.length > 0 && (
           <div class="art__rd" data-rundown>
             <p class="art__rd-h">Quick Rundown</p>
-            <ul>{article.rundown.map((r) => <li><Icon name="check" size={18} /><span set:html={r} /></li>)}</ul>
+            <ul>{article.rundown.map((r) => <li><Icon name="check" size={18} /><span set:html={unlinkUnpublished(r, published)} /></li>)}</ul>
           </div>
         )}
         <Fragment set:html={body} />
         {article.faqs.length > 0 && (
           <section class="art__faq" aria-labelledby="faq">
             <h2 id="faq">{article.title}: Questions People Ask</h2>
-            {article.faqs.map((f) => <details class="art__q" open><summary>{f.q}</summary><div set:html={f.a} /></details>)}
+            {article.faqs.map((f) => <details class="art__q" open><summary>{f.q}</summary><div set:html={unlinkUnpublished(f.a, published)} /></details>)}
           </section>
         )}
       </article>
@@ -151,9 +154,13 @@ const schema = [
   .art__main :global(.art__inline-cta-actions) { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; }
   /* `.prose a` colours every link in the reading column, and it outranks `.btn-primary`, so without
      this the in-article CTA's pills came out with body-link ink on their own fill (caught on the
-     fixture run, 25 Nov 2026: royal pill, deep-blue label, 1.9:1). The pills keep their own colours. */
+     fixture run, 25 Nov 2026: royal pill, deep-blue label, 1.9:1). The pills keep their own colours.
+     The call pill's own colour is `--call-fg`: the site owner's 25 Nov correction made that pill WHITE
+     with ink text, and this rule was still forcing `--text-inverse` (white) on it, so the first engine
+     article's "Call 07949 484274" came out white on white (1.00:1, found by `scripts/contrast.mjs` on
+     7 Dec 2026 before the first publish; the audit reads markup, not colour, and could not see it). */
   .art__main :global(.art__inline-cta .btn-primary), .art__main :global(.art__inline-cta .btn-primary:hover) { color: var(--brand-fg); }
-  .art__main :global(.art__inline-cta .btn-call--light), .art__main :global(.art__inline-cta .btn-call--light:hover) { color: var(--text-inverse); }
+  .art__main :global(.art__inline-cta .btn-call--light), .art__main :global(.art__inline-cta .btn-call--light:hover) { color: var(--call-fg); }
   .art__faq { margin-top: 2.4em; }
   .art__q { border-top: 1px solid var(--border-default); padding: var(--space-4) 0; }
   .art__q summary { cursor: pointer; font-weight: var(--fw-semibold); color: var(--text-heading); }
