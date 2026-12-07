@@ -162,3 +162,89 @@ npm run build && node scripts/audit.mjs && npm run deploy
 `painting-and-decorating-baildon`, `painting-and-decorating-guiseley` and `interior-painting-ilkley`
 were written by hand at build time, not by the engine (`engine.runId: "site-build-r2"`). They keep
 their URLs and their `published` status. The authorised SEO-engine pass over them is still owed.
+
+The engine's month-2026-12 run also wrote ranks 1, 6 and 17 for exactly these three URLs. Since 7 Dec 2026
+`scripts/import-articles.mjs` **skips** any slug whose existing entry has a `site-build-*` runId and says so
+(`SKIP rank 1 ...`); it never replaces one. Whether the engine's version should ever replace the live copy is
+the operator's decision, not the importer's: `--replace-hand-written <slug,...>` is the explicit opt-in.
+
+---
+
+## 7. What the first real batch showed (7 Dec 2026, month-2026-12, 42 engine rows)
+
+Sections 1 to 6 were proved on a fixture. The first real batch failed `scripts/audit.mjs` **275 times** and was
+not publishable. It is now (importer and render fixed) except for the two gates below.
+
+### 7.1 What changed, and why each is where it is
+
+| Where | Change | The failures it removed |
+|---|---|---|
+| `scripts/import-articles.mjs` + `scripts/lib/article-rewrite.mjs` | `<title>` is rebuilt as `<pageTitle> \| TrueLine Finishes` (the engine's own suffix, "\| Serving Baildon (2026)" or "\| Local Painting And Decoratings", is dropped) | 42 |
+| same | the owner's name becomes the role the site's own FAQ already uses ("the owner of TrueLine Finishes", "the owner"); "call Brandon on <n>" becomes "call <n>"; "himself" is dropped. **Never "the team"**: the audit bans a team claim | 84 + 6 trope |
+| same | the engine's "Brandon's own video ... is below" lines and bare youtu.be URLs are deleted (ArticlePage embeds no video) | 0 (a dangling reference, not an audit fail) |
+| same | "free quote(s)" to "free quotation(s)", "get a quote", "read more", and five exact one-off sentences | 7 |
+| same | a hand-written live page is never overwritten; `--publish` of an unknown slug is an error; a surviving name, "himself", video link or garbled phrase **fails the import** | the three-page regression |
+| same | a body FAQ section that the site's own FAQ section would repeat is dropped (one article) | 0 (a visible duplicate) |
+| `src/lib/article-body.js` (render) | a link to a sibling that is not published is unwrapped; no paragraph carries more than one internal link | 111 + 21 |
+| `src/components/ArticlePage.astro` | the in-article call pill was white text on a white pill (the site owner's 25 Nov correction made the pill white; this rule still forced `--text-inverse`) | 0 (contrast, below) |
+
+`npm run articles:selftest` holds every sentence shape that went wrong while this was built (a lost antecedent
+for "him", a dangling "He", the banned wording) so none can come back.
+
+The importer stays dumb about everything else: it still writes only what the engine wrote. The role-based owner
+claims ("The owner of TrueLine Finishes carries out the work and oversees every job") remain, because they are the
+site's own FAQ wording; stripping them is a one-line change if the operator wants it.
+
+### 7.2 THE TWO PUBLISH GATES (the reason only one article is live)
+
+`scripts/audit.mjs` lines 622 and 623 apply **only to published articles**, which is why 39 review pages build
+clean and why this was invisible until a second article was flipped:
+
+1. **a FAQPage schema.** The engine's FAQ is a seeded experiment arm (`faqArm`, docs/SPEC.md "FAQ arm"): 41 of the
+   42 rows drew arm C, which writes no FAQ at all. Only rank 2 (the 2+1 test row, arm A, 3 FAQs) has one.
+2. **a photograph above every content H2.** Wallpapering has no photograph of its own (section 3), so its eight
+   articles fail "0 photos for N H2s". Section 3 says an empty pool is "the honest answer"; this gate says it
+   is a fail. The two cannot both be right.
+
+Worst case, with all 39 published: 46 fails, exactly 38 x "no FAQPage" and 8 x "0 photos". Nothing else.
+**Do not loosen `audit.mjs` and do not write FAQs by hand to get past it.** An operator ruling on (1) alone
+frees 30 articles (22 core + 8 commercial); wallpapering needs Brandon's photographs or a second ruling.
+The FAQ is the engine's to write: regenerating a row costs money (a batch with a stated ceiling) and an
+engine-side store edit would not reach this site anyway, because the importer reads
+`work/rank-N-article-out.json`, not the store.
+
+### 7.3 The daily runner
+
+`scripts/publish-day.mjs` + `scripts/publish-schedule.json` (7 Dec 2026 to 5 Jan 2027, 1 to 3 a day, five days off,
+wallpapering last). Run once a day from a shell where `npm run deploy` works:
+
+```bash
+node scripts/publish-day.mjs --dry-run            # what is due
+node scripts/publish-day.mjs --rehearse           # import, build, audit, token gate; then put everything back
+node scripts/publish-day.mjs                      # publish, deploy, verify the LIVE pages, commit, push
+```
+
+It refuses a stale or diverged checkout, rebuilds `dist/` in the same run (`npm run deploy` has no build step), stops
+on any audit failure with the checkout and `dist/` restored, and checks the live pages rather than the deploy's
+exit code. It is **not** on a cron: a cron shell has no Cloudflare credentials, and an unattended live write to a
+client's site should be a decision. Until the gates in 7.2 are ruled on, every day after the launch stops at the
+audit; that is the script working, not failing.
+
+### 7.4 Pre-flight additions
+
+* `node scripts/contrast.mjs /resources/<slug>/` is not optional: it found the white-on-white call pill that the
+  audit cannot see. **It cannot run on this box as written.** `cookies.mjs`, `check.mjs`, `contrast.mjs` and
+  `hero-heights.mjs` all resolve Playwright from `/root/projects/lead-gen-websites/visionplumbing/package.json`,
+  which does not exist here. Run a temporary copy with that one line pointed at `/root/claude-seo-engine/package.json`
+  (the engine has Playwright and the same Chromium), and delete it afterwards.
+* `npm run articles:selftest`.
+* The deploy has no build step. Never `npm run deploy` without a fresh `npm run build && node scripts/audit.mjs`.
+
+### 7.5 Still open
+
+* `brief.json` `clientInstructions` still tells the engine to name Brandon throughout, so every future batch needs
+  section 7.1's rewrite. The brief is the operator's to change (never run `onboard-run.mjs` on this client).
+* IndexNow is **not wired** on this path: the engine holds a key, but nothing under `public/` serves it and the
+  deploy pings nothing.
+* The engine still models this client as a drip route, and its D1 holds three TrueLine rows including the
+  collision slug `painting-and-decorating-baildon`; a future drip registration would publish over the hand-written page.
