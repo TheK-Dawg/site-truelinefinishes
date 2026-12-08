@@ -1,5 +1,5 @@
 {
- "_note": "TrueLine Finishes publishing schedule, 7 Dec 2026 to 5 Jan 2027, read by scripts/publish-day.mjs. The engine cadence dials for this client are 1 to 4 articles a day with 4 to 6 days off a month (brief.json publishSchedule); this draws 1 to 3 a day with 5 days off (the four Sundays and Christmas Day). Order: the three core hubs interleaved by the plan town order, then commercial, then wallpapering last (wallpapering has no photograph of its own to put above its H2s, see ARTICLE-PUBLICATION-CONTRACT.md section 3). The engine rows own publishDate dates in Sept 2026 that are stale placeholders and are ignored. 2026-12-07 is the launch (already live). Edit this file by hand to move a day; the runner publishes everything dated on or before today that is not yet published, at most maxPerRun at a time, oldest first. 8 Dec 2026 (FAQ backfill): the 8 wallpapering articles and commercial-painting-and-decorating-baildon are NOT dated: they cannot pass the audit until Brandon sends photographs (see held). Everything else keeps its date.",
+ "_note": "TrueLine Finishes publishing schedule, 7 Dec 2026 to 5 Jan 2027, read by scripts/publish-day.mjs. The engine cadence dials for this client are 1 to 4 articles a day with 4 to 6 days off a month (brief.json publishSchedule); this draws 1 to 3 a day with 5 days off (the four Sundays and Christmas Day). Order: the three core hubs interleaved by the plan town order, then commercial, then wallpapering last (wallpapering has no photograph of its own to put above its H2s, see ARTICLE-PUBLICATION-CONTRACT.md section 3). The engine rows own publishDate dates in Sept 2026 that are stale placeholders and are ignored. 2026-12-07 is the launch (already live). Edit this file by hand to move a day; the runner publishes everything dated on or before today that is not yet published, at most maxPerRun at a time, oldest first. 8 Dec 2026 (FAQ backfill): the 8 wallpapering articles and commercial-painting-and-decorating-baildon are NOT dated: they cannot pass the audit until Brandon sends photographs (see held). Everything else keeps its date. 8 Dec 2026, later: two more articles (exterior-painting-guiseley, interior-painting-menston) were pulled forward from 9 and 10 Dec so the first live day carries four, the engine's daily cap.",
  "site": "truelinefinishes.com",
  "run": "month-2026-12",
  "engine": "/root/claude-seo-engine",
@@ -21,13 +21,11 @@
   ],
   "2026-12-08": [
    "exterior-painting-baildon",
-   "interior-painting-guiseley"
-  ],
-  "2026-12-09": [
-   "exterior-painting-guiseley"
+   "interior-painting-guiseley",
+   "exterior-painting-guiseley",
+   "interior-painting-menston"
   ],
   "2026-12-10": [
-   "interior-painting-menston",
    "painting-and-decorating-menston"
   ],
   "2026-12-11": [
