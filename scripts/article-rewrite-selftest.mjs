@@ -73,6 +73,12 @@ const faqBody = '<p>Intro.</p><h2>Common Questions About Painting</h2><div class
 eq('duplicate FAQ section dropped', dropDuplicatedFaqSection(faqBody, [{ q: 'Do you paint doors?', a: 'Yes.' }]).html, '<p>Intro.</p>');
 eq('FAQ section kept when a question differs', dropDuplicatedFaqSection(faqBody, [{ q: 'Do you paint windows?', a: 'Yes.' }]).html, faqBody);
 eq('nothing dropped without schema FAQs', dropDuplicatedFaqSection(faqBody, []).html, faqBody);
+// The engine's four FAQ heading frames (8 Dec 2026): "People Also Ask: ..." names neither "question" nor "faq" and was the one missed.
+for (const h of ['Painting in Guiseley: Your Questions Answered', 'Common Questions About Painting in Guiseley', 'People Also Ask: Painting in Guiseley', 'Painting in Guiseley FAQs']) {
+  eq(`duplicate FAQ section dropped under "${h}"`, dropDuplicatedFaqSection(`<p>Intro.</p><h2>${h}</h2><div class="faq-item"><h3>Do you paint doors?</h3><p>Yes.</p></div>`, [{ q: 'Do you paint doors?', a: 'Yes.' }]).html, '<p>Intro.</p>');
+}
+eq('an earlier content H2 that says "question" does not hide the FAQ section', dropDuplicatedFaqSection(`<h2>Questions to Ask a Decorator</h2><p>Ask about preparation.</p>${faqBody}`, [{ q: 'Do you paint doors?', a: 'Yes.' }]).html, '<h2>Questions to Ask a Decorator</h2><p>Ask about preparation.</p><p>Intro.</p>');
+eq('a content H2 about questions is never dropped when it does not hold the FAQ', dropDuplicatedFaqSection('<h2>Questions to Ask a Decorator</h2><p>Ask about preparation.</p>', [{ q: 'Do you paint doors?', a: 'Yes.' }]).html, '<h2>Questions to Ask a Decorator</h2><p>Ask about preparation.</p>');
 
 // ---- the loud failure ----------------------------------------------------------------------------
 throws('a surviving name', () => assertSiteClean('x', 'Ring Brandon on the number.'));

@@ -198,18 +198,25 @@ export function rewriteHtml(html, tally = { renamed: 0, deleted: 0 }) {
  * baildon does; the production rows carry no FAQ at all). Where EVERY schema question is already a
  * heading in the body's FAQ section, that section is dropped - the site's section keeps the words and the
  * FAQPage markup. Anything that does not match that exactly is left alone.
+ *
+ * THE HEADING IS ONE OF FOUR ENGINE FRAMES (core/h2-plan.mjs FAQ_HEADING_FRAMES in the engine): "<service> in <town>: Your Questions
+ * Answered", "Common Questions About <service> in <town>", "People Also Ask: <service> in <town>" and "<service> in <town> FAQs". The
+ * third says neither "question" nor "faq", so it was missed and the FAQ was shown twice (found 8 Dec 2026, the first FAQ backfill batch).
+ * Every FAQ-looking H2 is tried, last first (the FAQ is always the final section), so a content H2 that merely says "question" cannot
+ * hide the real one.
  */
 export function dropDuplicatedFaqSection(html, faqs) {
   if (!faqs.length) return { html, dropped: false };
-  const heading = /<h2\b[^>]*>(?:(?!<\/h2>)[\s\S])*?(?:question|faq)(?:(?!<\/h2>)[\s\S])*?<\/h2>/i.exec(html);
-  if (!heading) return { html, dropped: false };
-  const after = heading.index + heading[0].length;
-  const next = html.slice(after).search(/<h2\b/i);
-  const end = next === -1 ? html.length : after + next;
   const plain = (s) => s.replace(/<[^>]+>/g, ' ').replace(/&#39;|&rsquo;|’/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().toLowerCase();
-  const section = plain(html.slice(heading.index, end));
-  if (!faqs.every((q) => section.includes(plain(q.q)))) return { html, dropped: false };
-  return { html: html.slice(0, heading.index) + html.slice(end), dropped: true };
+  const headings = [...html.matchAll(/<h2\b[^>]*>(?:(?!<\/h2>)[\s\S])*?(?:question|faq|people also ask)(?:(?!<\/h2>)[\s\S])*?<\/h2>/gi)].reverse();
+  for (const heading of headings) {
+    const after = heading.index + heading[0].length;
+    const next = html.slice(after).search(/<h2\b/i);
+    const end = next === -1 ? html.length : after + next;
+    const section = plain(html.slice(heading.index, end));
+    if (faqs.every((q) => section.includes(plain(q.q)))) return { html: html.slice(0, heading.index) + html.slice(end), dropped: true };
+  }
+  return { html, dropped: false };
 }
 
 // ---- the loud failure ----------------------------------------------------------------------------
