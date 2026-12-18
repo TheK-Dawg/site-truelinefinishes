@@ -66,7 +66,13 @@ const sameTown = articles.filter((a) => a.town === article.town && a.slug !== ar
 // Interlinking (operator, 5 Nov 2026): every article links across to 1 or 2 others. When no article shares its hub or
 // town yet, the nearest other published articles stand in.
 const others = sameHub.length || sameTown.length ? [] : articles.filter((a) => a.slug !== article.slug && a.status === 'published').slice(0, 2);
+// A drip service page (a service in a town) carries a Service node; a guide (its slug is a question) only the Article
+// (claude-seo-engine D-2026-12-18-401, RFS-01e24065: the Jev gate requires Service on service pages). Every article here is
+// engine-written (articles.json, <hub>-<town>), so the slug is the only signal.
+const isServicePage = !/^(?:what|whats|how|why|when|where|who|which|can|could|do|does|did|is|are|was|were|should|will|would|has|have|in-what)-/.test(article.slug);
+const townServed = (article.title.match(/\bin ([A-Z][\w'’&-]*(?:[ -][\w'’&-]+)*)$/) || [])[1];
 const schema = [
+  ...(isServicePage ? [{ '@type': 'Service', '@id': `${pageUrl}#service`, name: article.title, serviceType: svc.name, provider: { '@id': `${business.url}/#business` }, ...(townServed ? { areaServed: { '@type': 'City', name: townServed } } : {}), url: pageUrl }] : []),
   { '@type': 'Article', '@id': `${pageUrl}#article`, headline: article.title, description: article.description, image: new URL(hero.src, business.url).href, author: { '@type': 'Person', name: business.owner }, publisher: { '@id': `${business.url}/#business` }, mainEntityOfPage: pageUrl, inLanguage: 'en-GB', about: { '@type': 'Service', name: svc.name, url: `${business.url}/${svc.slug}/` } },
   ...(article.faqs.length ? [{ '@type': 'FAQPage', '@id': `${pageUrl}#faq`, mainEntity: article.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: stripTags(f.a) } })) }] : []),
   { '@type': 'BreadcrumbList', '@id': `${pageUrl}#crumbs`, itemListElement: [
