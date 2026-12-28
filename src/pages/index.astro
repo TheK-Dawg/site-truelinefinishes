@@ -33,6 +33,10 @@ import Icon from '../components/Icon.astro';
 import { business, seo, image, mainPlaces, region } from '../data/site';
 import { generalFaqs } from '../data/faq';
 import { stripTags } from '../lib/links';
+import PaintRoom from '../components/look/PaintRoom.astro';
+import Ask from '../components/look/Ask.astro';
+import { paints } from '../data/paints';
+import { wallsNow, property } from '../data/questions';
 
 const faqs = generalFaqs.slice(0, 4);
 const schema = [
@@ -48,13 +52,15 @@ const usps = [
 ];
 const ring = 'TRUELINE FINISHES • PAINTING AND DECORATING • ';
 ---
-<Base title={seo.title} description={seo.description} page="home" schema={schema}>
+<Base title={seo.title} description={seo.description} page="home" schema={schema} look>
   <Hero
     h1="Painter and Decorator in West and North Yorkshire"
     lead="TrueLine Finishes paints, papers and fences homes and business premises across Baildon, Shipley, Ilkley, Leeds, Bradford, Harrogate and the towns around them, from one tired room to a full property redecoration."
     image={slides[0]}
     slides={slides}
-  />
+  >
+    <a class="hdots" href="#colours" data-cta="hero-colours"><span class="hdots__d" aria-hidden="true">{paints.map((p) => <i style={`background:${p.wall}`} />)}</span><span>See a colour on a real room</span></a>
+  </Hero>
 
   <Reviews />
 
@@ -63,6 +69,8 @@ const ring = 'TRUELINE FINISHES • PAINTING AND DECORATING • ';
     lead="Painting, wallpapering, decorating and fencing for homes and for business premises of every kind, inside and out. Rooms inside, the outside of the house, wallpaper, commercial premises and the garden boundary: pick the job you have in mind."
     allLink
   />
+
+  <PaintRoom />
 
   <!-- CTA BAND (Dom's full-width band; round 3: one of Brandon's photos under the navy overlay, both buttons). -->
   <section class="hb on-dark" data-section="cta-band">
@@ -107,6 +115,8 @@ const ring = 'TRUELINE FINISHES • PAINTING AND DECORATING • ';
     </div>
   </section>
 
+  <Ask ask={wallsNow} as="h2" ground="panel" />
+
   <Videos />
 
   <WorkGrid full />
@@ -115,6 +125,8 @@ const ring = 'TRUELINE FINISHES • PAINTING AND DECORATING • ';
     heading="Where to Find Us"
     body={`Painting, decorating and fencing for homes and businesses across ${region}: ${mainPlaces.slice(0, -1).join(', ')} and ${mainPlaces.at(-1)}, and the towns around them, including Saltaire, Yeadon, Rawdon, Burley in Wharfedale, Otley and Skipton.`}
   />
+
+  <Ask ask={property} ground="panel" />
 
   <ArticlesPreview always heading="Worth Reading Before the Dust Sheets Go Down" lead="" />
 

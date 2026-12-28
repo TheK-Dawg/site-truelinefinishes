@@ -1,0 +1,21 @@
+---
+/** HOW SHINY: four finishes on one wall and door, with a light you can move. The words are the page's own. */
+const f = [
+  { n: 'Matt', s: 'Matt for walls and ceilings', d: 'The usual choice for walls and ceilings.' },
+  { n: 'Eggshell', s: 'Eggshell where a wall sees wear', d: 'More wipeable, for kitchens, hallways and children’s rooms.' },
+  { n: 'Satin', s: 'Satin on woodwork or busy walls', d: 'Wipes clean in busy rooms, and suits woodwork.' },
+  { n: 'Gloss', s: 'Gloss on woodwork', d: 'Gives woodwork a hard-wearing shine.' },
+];
+---
+<section class="sh on-dark" data-section="finish" data-sheen data-ask="finish-wanted">
+  <div class="sh__wall" data-light aria-hidden="true"><i class="sh__door"><b></b><b></b><b></b><b></b></i><i class="sh__skirt"></i><i class="sh__glow"></i><i class="sh__spot"></i></div>
+  <div class="sh__c">
+    <p class="ask__t" id="sh-t">How Much Shine Do You Want?</p>
+    <div class="sh__tabs" role="group" aria-labelledby="sh-t">
+      {f.map((x, i) => <button type="button" data-s={i} data-text={x.s} data-d={x.d} aria-pressed={i === 0 ? 'true' : 'false'}>{x.n}</button>)}
+    </div>
+    <p class="sh__say" data-say aria-live="polite">{f[0].d}</p>
+    <ul class="sh__plain">{f.map((x) => <li><b>{x.n}.</b> {x.d}</li>)}</ul>
+    <button type="button" class="put" data-put>Put This Finish in My Quote</button>
+  </div>
+</section>

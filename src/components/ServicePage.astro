@@ -23,12 +23,17 @@ import Faq from './Faq.astro';
 import QuoteForm from './QuoteForm.astro';
 import { services, business, towns, image } from '../data/site';
 import { stripTags } from '../lib/links';
+import Ask from './look/Ask.astro';
+import HousePlan from './look/HousePlan.astro';
+import Sheen from './look/Sheen.astro';
+import { serviceQuestions } from '../data/questions';
 
 interface Props { content: import('../data/services/types').ServiceContent }
 const { content } = Astro.props;
 const svc = services.find((s) => s.slug === content.slug)!;
 const hero = image(content.heroImage);
 const pageUrl = `${business.url}/${content.slug}/`;
+const ask = serviceQuestions[content.slug];
 const icons = ['chat', 'clipboard', 'roller'];
 const steps = content.process.steps.map((s, i) => ({ icon: icons[i], title: s.title, text: s.body }));
 const schema = [
@@ -40,13 +45,18 @@ const schema = [
   ] },
 ];
 ---
-<Base title={content.metaTitle} description={content.description} page={`service-${content.slug}`} schema={schema} ogImage={hero.src}>
+<Base title={content.metaTitle} description={content.description} page={`service-${content.slug}`} schema={schema} ogImage={hero.src} look={!!ask} service={svc.name}>
   <PageHero h1={content.h1} lead={content.lead} image={hero} />
   <Reviews />
+  {ask?.house && <HousePlan />}
   <ServiceBody slug={content.slug} introH2={content.introH2} introImage={content.introImage} intro={content.intro} sectionsH2={content.sectionsH2} sections={content.sections} sectorsLine={content.sectorsLine} sectorsImage={content.sectorsImage} />
+  {ask && <Ask ask={ask.first} />}
   <Steps heading={content.process.heading} lead={content.process.lead} steps={steps} photo={content.processImage ?? content.sections[0].image} />
+  {ask?.finish && <Sheen />}
   {content.pictures.images.length > 0 && <PicturesGrid heading={content.pictures.heading} lead={content.pictures.lead} images={content.pictures.images} />}
+  {ask && <Ask ask={ask.second} ground="navy" button="Put These in My Quote" />}
   <RelatedServices picks={content.related} heading="Other Services from TrueLine Finishes" />
+  {ask && <Ask ask={ask.third} ground="panel" />}
   <Faq items={content.faqs} heading={`${svc.name}: Questions People Ask`} />
   <QuoteForm heading={content.quote.heading} lead={content.quote.lead} />
 </Base>

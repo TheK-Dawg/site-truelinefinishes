@@ -50,7 +50,13 @@ const HOME_PICKS = [
 const HOME_MAX = 20;
 if (new Set(HOME_PICKS).size !== HOME_PICKS.length) throw new Error('WorkGrid: the home page selection repeats a photograph');
 if (HOME_PICKS.length > HOME_MAX) throw new Error(`WorkGrid: ${HOME_PICKS.length} home photographs, the operator's ceiling is ${HOME_MAX}`);
-const grid = (full ? HOME_PICKS : photos).map(image);
+// What a visitor can narrow the home page set to. The photograph's own key says which it is.
+const KINDS: [string, RegExp][] = [
+  ['Living rooms', /living|lounge|media-wall|leaf-pattern/], ['Bedrooms', /bedroom/], ['Kitchens', /kitchen/], ['Halls and bathrooms', /hallway|staircase|bathroom|cloakroom/],
+  ['Outside', /house|door|sash|railings/], ['Business', /office|exhibition/],
+];
+const kind = (k: string) => KINDS.find(([, r]) => r.test(k))?.[0] ?? '';
+const grid = (full ? HOME_PICKS : photos).map((k) => ({ ...image(k), kind: kind(k) }));
 ---
 <section class:list={['wg', full && 'wg--full']} data-section="gallery" data-ai-skip>
   <div class="container dm-head dm-head--row wg__head" data-motion="reveal">
@@ -62,9 +68,10 @@ const grid = (full ? HOME_PICKS : photos).map(image);
   </div>
   {full ? (
     <div class="container">
+      <div class="wg__f" data-kinds={JSON.stringify(KINDS.map(([n]) => n))}></div>
       <ul class="wg__grid wg__grid--full" data-gallery>
         {grid.map((g) => (
-          <li><button type="button" class="wg__shot wg__shot--sq" data-lightbox aria-label={`Open larger: ${g.alt}`}><img src={g.sm} data-full={g.src} alt={g.alt} width={g.width} height={g.height} loading="lazy" decoding="async" /></button></li>
+          <li data-kind={g.kind}><button type="button" class="wg__shot wg__shot--sq" data-lightbox aria-label={`Open larger: ${g.alt}`}><img src={g.sm} data-full={g.src} alt={g.alt} width={g.width} height={g.height} loading="lazy" decoding="async" /></button></li>
         ))}
       </ul>
     </div>

@@ -50,6 +50,7 @@ const slider = photos.length > 1;
           <CallButton cta="hero-call" class="hero__btn" />
         </div>
       )}
+      <slot />
     </div>
   </div>
 </section>
@@ -65,7 +66,7 @@ const slider = photos.length > 1;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const go = (n: number) => {
       at = (n + imgs.length) % imgs.length;
-      imgs.forEach((im, i) => { im.classList.toggle('is-on', i === at); if (i === at) im.loading = 'eager'; });
+      imgs.forEach((im, i) => { im.classList.toggle('was-on', im.classList.contains('is-on') && i !== at); im.classList.toggle('is-on', i === at); if (i === at) im.loading = 'eager'; });
     };
     const stop = () => { window.clearInterval(timer); timer = 0; };
     const start = () => { if (reduce || timer || !visible || imgs.length < 2) return; timer = window.setInterval(() => go(at + 1), 6000); };

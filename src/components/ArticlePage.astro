@@ -18,6 +18,9 @@ import Icon from './Icon.astro';
 import { articles, articleUrl, articlePhotoPool } from '../data/articles';
 import { business, services, image } from '../data/site';
 import { stripTags } from '../lib/links';
+import Ask from './look/Ask.astro';
+import Sheen from './look/Sheen.astro';
+import { articleLook, articleWalls } from '../data/questions';
 import { normaliseArticleBody, unlinkUnpublished } from '../lib/article-body.js';
 
 interface Props { article: import('../data/articles').Article }
@@ -61,6 +64,11 @@ const sections = parts.map((p, n) => {
 const published = new Set(articles.map((a) => a.slug));
 const body = normaliseArticleBody(`${intro}${sections.join('\n')}`, business, { published });
 
+// The interactive parts sit between sections, so the finished body is cut where a section starts: at its photograph,
+// or at its heading when it has none. The engine's own words and links are not touched.
+const look = articleLook.has(article.slug);
+const cut = look ? body.split(/(?=<figure class="art__fig")|(?<!<\/figure>\s*)(?=<h2)/) : [body];
+
 const sameHub = articles.filter((a) => a.hub === article.hub && a.slug !== article.slug).slice(0, 6);
 const sameTown = articles.filter((a) => a.town === article.town && a.slug !== article.slug);
 // Interlinking (operator, 5 Nov 2026): every article links across to 1 or 2 others. When no article shares its hub or
@@ -82,7 +90,7 @@ const schema = [
   ] },
 ];
 ---
-<Base title={article.metaTitle} description={article.description} page={`article-${article.slug}`} schema={schema} ogImage={hero.src} noindex={article.status !== 'published'}>
+<Base title={article.metaTitle} description={article.description} page={`article-${article.slug}`} schema={schema} ogImage={hero.src} noindex={article.status !== 'published'} look={look} service={svc.name}>
   <PageHero h1={article.title} lead={article.summary} image={hero} />
   <Reviews tight />
   <nav class="art__crumbs container" aria-label="Breadcrumb">
@@ -90,14 +98,14 @@ const schema = [
   </nav>
   <section class="art section section-article-body on-white" data-section="article-body">
     <div class="art__inner container">
-      <article class="art__main prose">
+      <article class="art__main prose" data-read={look ? '' : undefined}>
         {article.rundown && article.rundown.length > 0 && (
           <div class="art__rd" data-rundown>
             <p class="art__rd-h">Quick Rundown</p>
             <ul>{article.rundown.map((r) => <li><Icon name="check" size={18} /><span set:html={unlinkUnpublished(r, published)} /></li>)}</ul>
           </div>
         )}
-        <Fragment set:html={body} />
+        {cut.map((html, i) => <><Fragment set:html={html} />{look && i === 1 && <Ask ask={articleWalls} ground="panel" />}{look && i === 3 && <Sheen />}</>)}
         {article.faqs.length > 0 && (
           <section class="art__faq" aria-labelledby="faq">
             <h2 id="faq">{article.title}: Questions People Ask</h2>

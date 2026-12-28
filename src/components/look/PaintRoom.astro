@@ -1,0 +1,31 @@
+---
+/**
+ * SEE A COLOUR ON A REAL ROOM. A finished TrueLine Finishes bedroom; tap a colour and a roller puts it on the
+ * walls. The colours come from other finished jobs (src/data/paints.ts). It is a preview on a photograph and says
+ * so. Script only: without it the photograph and its caption stand on their own.
+ */
+import { paints } from '../../data/paints';
+import { image } from '../../data/site';
+const room = image('green-bedroom-0131');
+---
+<section class="pr on-dark" id="colours" data-section="colours" data-paint-room>
+  <div class="container pr__in">
+    <div class="pr__room" data-room-box>
+      <img src="/look/wall-room.webp" alt={room.alt} width="1000" height="1000" loading="lazy" decoding="async" data-mask="/look/wall-mask.webp" />
+      <canvas aria-hidden="true" data-cv></canvas>
+    </div>
+    <div class="pr__c">
+      <h2 class="dm-h2">See a Colour on a Real Room</h2>
+      <p class="pr__lead">Every colour here came off a finished TrueLine Finishes job. Tap one and it is rolled onto these bedroom walls.</p>
+      <div class="pr__chips" role="group" aria-label="Wall colours">
+        {paints.map((p, i) => (
+          <button type="button" class="pr__chip" data-paint={JSON.stringify(p)} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <span class="pr__sw" style={`background:${p.wall}`}></span><span>{p.name}</span>
+          </button>
+        ))}
+      </div>
+      <p class="pr__cap" data-cap aria-live="polite">A real TrueLine Finishes bedroom, in its real colour.</p>
+      <button type="button" class="put" data-put>Put This Colour in My Quote</button>
+    </div>
+  </div>
+</section>

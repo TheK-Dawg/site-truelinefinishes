@@ -1,0 +1,35 @@
+---
+/** THE HOUSE, CUT OPEN. Tap the rooms that want painting and they are painted; the list goes to the quote form. */
+const rooms = [
+  { id: 'bedroom', n: 'Bedroom', c: 'r1', v: '14 60 180 60' }, { id: 'second-bedroom', n: 'Second bedroom', c: 'r2', v: '34 20 110 100' }, { id: 'bathroom', n: 'Bathroom', c: 'r3', v: '28 44 122 76' },
+  { id: 'living-room', n: 'Living room', c: 'r4', v: '24 60 168 60' }, { id: 'stairs', n: 'Stairs and landing', c: 'r5', v: '16 6 164 114' }, { id: 'kitchen', n: 'Kitchen', c: 'r6', v: '10 20 180 100' },
+];
+const extras = ['Ceilings too', 'All the woodwork', 'The whole house', 'Not sure yet'];
+---
+<section class="hs" data-section="house">
+  <div class="container hs__in">
+    <div class="hs__c"><p class="ask__t" id="hp2-t">Tap the Rooms That Need Painting</p><p class="ask__lead">Each room is painted in as you pick it, and the list goes into your quote form for you.</p></div>
+<div class="hp2" data-house data-ask="rooms">
+    <div class="hp2__house" role="group" aria-labelledby="hp2-t">
+    <div class="hp2__roof" aria-hidden="true"></div>
+    <div class="hp2__rooms">
+      {rooms.map((r) => (
+        <button type="button" class={`hp2__r ${r.c}`} data-room={r.n} aria-pressed="false">
+          <svg viewBox={r.v} aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+            {r.id === 'bedroom' && <g><path d="M22 118V74h10v14h104q10 0 10 10v20M32 88V80h34v8" /><path d="M160 118V84h26v34M173 84V66M164 66h18l-4-14h-10z" /></g>}
+            {r.id === 'second-bedroom' && <g><path d="M40 118V80h9v12h80q8 0 8 8v18" /><path d="M58 24h44v34H58zM80 24v34" /></g>}
+            {r.id === 'bathroom' && <g><path d="M34 84h110q0 28-20 28H54q-20 0-20-28zM60 112v6M118 112v6M44 84V58q0-10 10-10" /></g>}
+            {r.id === 'living-room' && <g><path d="M30 118V92q0-8 8-8h84q8 0 8 8v26M44 84V70q0-6 6-6h60q6 0 6 6v14M30 102h100" /><path d="M150 118V78h36v40M156 118V96q12-14 24 0v22" /></g>}
+            {r.id === 'stairs' && <g><path d="M22 118h26v-18h26V82h26V64h26V46h26V28h26M22 96L154 6M35 118V88M61 100V70M87 82V52M113 64V34M139 46V17" /></g>}
+            {r.id === 'kitchen' && <g><path d="M14 118V80h172v38M14 86h172M62 86v32M110 86v32M148 86v32M24 24h52v28H24zM50 24v28M124 52l8-28h24l8 28z" /></g>}
+          </svg>
+          <span>{r.n}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="hp2__x" role="group" aria-label="And also">{extras.map((e) => <button type="button" data-room={e} aria-pressed="false">{e}</button>)}</div>
+  <div class="hp2__out"><p data-say aria-live="polite">Nothing picked yet. One room is fine, and so is every room.</p><button type="button" class="put" data-put disabled>Put These Rooms in My Quote</button></div>
+</div>
+  </div>
+</section>

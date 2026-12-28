@@ -31,6 +31,7 @@
   --v-ink-700: #16304F;
   --v-navy-600: #1B3D66;
   --v-royal: #01529B;
+  --v-royal-70: rgba(1, 82, 155, 0.7);
   --v-royal-hover: #003A72;
   --v-deep: #003A72;
   --v-chrome: #2CB0F8;
@@ -77,6 +78,16 @@
   --v-shadow-soft: 0 10px 30px rgba(14, 27, 42, 0.08);
   --v-shadow-lift: 0 16px 40px rgba(14, 27, 42, 0.16);
   --v-radius-card: 20px;
+
+  /* The drawn wall and door in the finish picker (look/Sheen.astro): Brandon's cottage-door blue, painted woodwork, light. */
+  --art-wall: #34639F;
+  --art-gloss: #F1F3F5;
+  --art-frame: #FAFBFC;
+  --art-edge: #D8DDE3;
+  --art-shade: rgba(0, 0, 0, 0.2);
+  --art-l3: rgba(255, 255, 255, 0.35);
+  --art-l4: rgba(255, 255, 255, 0.44);
+  --art-l5: rgba(255, 255, 255, 0.94);
 
   /* ── Primitives: space ── */
   --space-0: 0px;

@@ -9,6 +9,8 @@
  * sameAs the YouTube channel and the Google listing (share link + CID), hasMap the listing. NO address (addressDisplay "no").
  */
 import '../styles/global.css';
+import '../styles/look.css';
+import LookScript from '../components/look/Script.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Lightbox from '../components/Lightbox.astro';
@@ -27,8 +29,11 @@ interface Props {
   schema?: Record<string, unknown>[];
   ogImage?: string;
   noindex?: boolean; // articles awaiting Brandon's review
+  look?: boolean; // the interactive layer (src/styles/look.css, src/scripts/look.ts) on top of the site's own design
+  service?: string; // the service this page is about, for the quote list
 }
-const { title = seo.title, description = seo.description, page = 'page', utility = false, schema = [], ogImage = '/brand/og-image.png', noindex = false } = Astro.props;
+const { title = seo.title, description = seo.description, page = 'page', utility = false, schema = [], ogImage = '/brand/og-image.png', noindex = false, look = false, service = 'Painting and decorating' } = Astro.props;
+const listProps = look ? { 'data-look': 'on', 'data-tlf-look': 'on', 'data-tlf-site': 'truelinefinishes.com', 'data-tlf-niche': 'decorating', 'data-tlf-service': service, 'data-tlf-quote': '#contact', 'data-tlf-tray': 'slip', 'data-tlf-tray-name': 'Your quote', 'data-tlf-tray-above': '[data-sticky-cta]' } : {};
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const ogImageUrl = new URL(ogImage, Astro.site).href;
 const robots = INDEXABLE && !utility && !noindex ? 'index, follow' : 'noindex, nofollow';
@@ -81,6 +86,7 @@ const jsonld = { '@context': 'https://schema.org', '@graph': graph };
     <link rel="icon" type="image/png" sizes="192x192" href="/brand/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/brand/icon-180.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    {look && <link rel="stylesheet" href="/look/tlf.css" />}
     <meta name="theme-color" content="#0E1B2A" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={business.name} />
@@ -93,7 +99,7 @@ const jsonld = { '@context': 'https://schema.org', '@graph': graph };
     <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
     <script src="https://analytics-hub.small-bird-3273.workers.dev/tracker.js" data-site="truelinefinishes.com" data-endpoint="https://analytics-hub.small-bird-3273.workers.dev" defer></script>
   </head>
-  <body data-page={page}>
+  <body data-page={page} {...listProps}>
     <a href="#main" class="skip-link">Skip to content</a>
     <Header formless={utility} />
     <main id="main">
@@ -137,5 +143,7 @@ const jsonld = { '@context': 'https://schema.org', '@graph': graph };
         history.replaceState(null, '', '#contact');
       });
     </script>
+    {look && <script is:inline src="/look/tlf.js" defer></script>}
+    {look && <LookScript />}
   </body>
 </html>

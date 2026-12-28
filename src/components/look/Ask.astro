@@ -1,0 +1,30 @@
+---
+/**
+ * A SHORT QUESTION. The reader taps what fits, gets a straight answer, and can put it in the quote
+ * (public/look/tlf.js). Without script every answer is open on the page.
+ * With photographs on the options it shows the one that matches; without, it is a row of pills.
+ */
+import { image } from '../../data/site';
+import type { Question } from '../../data/questions';
+interface Props { ask: Question; as?: 'h2' | 'p'; ground?: 'white' | 'panel' | 'navy'; button?: string }
+const { ask: a, as: Title = 'p', ground = 'white', button = 'Put This in My Quote' } = Astro.props;
+const pics = a.options.map((o) => (o.photo ? image(o.photo) : null));
+const photo = pics.every(Boolean);
+---
+<section class:list={['ask', photo ? 'ask--photo' : 'ask--pills', `ask--${ground}`, ground === 'navy' && 'on-dark']} data-ask={a.q} data-multi={a.multi ? '' : undefined} data-label={a.label} data-button={button} data-section={`ask-${a.q}`}>
+  <div class="container ask__in">
+    {photo && (
+      <div class="ask__pics" data-roll>
+        {pics.map((p, i) => p && <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" class:list={[i === 0 && 'is-on']} data-pic={i} />)}
+      </div>
+    )}
+    <div class="ask__body">
+      <Title class="ask__t" id={`ask-${a.q}`}>{a.title}</Title>
+      {a.lead && <p class="ask__lead">{a.lead}</p>}
+      <ul class="ask__opts" aria-labelledby={`ask-${a.q}`}>
+        {a.options.map((o) => <li class="ask__o" data-add-text={o.add}><h3 class="ask__h">{o.t}</h3><p class="ask__a">{o.say}</p></li>)}
+      </ul>
+      <div class="ask__out" data-out hidden></div>
+    </div>
+  </div>
+</section>
