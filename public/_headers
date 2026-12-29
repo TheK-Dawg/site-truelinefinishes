@@ -1,6 +1,8 @@
-# NOINDEX on the workers.dev preview only. The real domain (www.truelinefinishes.com) is indexable
+# NOINDEX on the two workers.dev previews only. The real domain (www.truelinefinishes.com) is indexable
 # at launch; thank-you and 404 carry their own noindex meta.
 https://site-truelinefinishes.small-bird-3273.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+https://site-preview-truelinefinishes.small-bird-3273.workers.dev/*
   X-Robots-Tag: noindex, nofollow
 
 /*
