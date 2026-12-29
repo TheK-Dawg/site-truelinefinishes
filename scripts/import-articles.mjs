@@ -30,18 +30,28 @@
 //     decision, not this script's: pass --replace-hand-written <slug,...> only on his word;
 //   * a --publish slug that is not in the batch is an error, not a silent no-op.
 //
-// Usage: node scripts/import-articles.mjs <run> [--engine /root/audit/claude-seo-engine] [--publish a,b] [--replace-hand-written a,b]
+// THE SITE'S COPY WINS (29 Dec 2026, prune stage one). publish-day.mjs imports the whole batch every morning, and the
+// engine's files know nothing of what changed here since. So:
+//   * an address worker/redirects.js redirects is never imported (a page built there would hide its redirect);
+//   * an article already in src/data/articles.json keeps its text, links and FAQs; only --publish changes its status.
+//     --refresh <slug,...> takes the engine's version again for the slugs named.
+//
+// Usage: node scripts/import-articles.mjs <run> [--engine /root/audit/claude-seo-engine] [--publish a,b] [--refresh a,b] [--replace-hand-written a,b]
 import fs from 'node:fs';
 import path from 'node:path';
 import { rewriteForSite } from './lib/article-rewrite.mjs';
+import worker from '../worker/redirects.js';
 
 const args = process.argv.slice(2);
 const RUN = args[0];
 const opt = (k, d) => { const i = args.indexOf(k); return i > -1 ? args[i + 1] : d; };
-if (!RUN) { console.error('usage: node scripts/import-articles.mjs <run> [--engine dir] [--publish slug,slug] [--replace-hand-written slug,slug]'); process.exit(2); }
+if (!RUN) { console.error('usage: node scripts/import-articles.mjs <run> [--engine dir] [--publish slug,slug] [--refresh slug,slug] [--replace-hand-written slug,slug]'); process.exit(2); }
 const ENGINE = opt('--engine', '/root/audit/claude-seo-engine');
 const PUBLISH = new Set((opt('--publish', '') || '').split(',').filter(Boolean));
 const REPLACE_HAND_WRITTEN = new Set((opt('--replace-hand-written', '') || '').split(',').filter(Boolean));
+const REFRESH = new Set((opt('--refresh', '') || '').split(',').filter(Boolean));
+// Ask the Worker itself, so this can never disagree with what the live site does.
+const isRedirected = async (slug) => (await worker.fetch(new Request(`https://www.truelinefinishes.com/resources/${slug}/`), { ASSETS: { fetch: () => new Response(null, { status: 404 }) } })).status === 301;
 const HAND_WRITTEN = /^site-build/; // engine.runId of the pages written by hand at build time
 const DIR = path.join(ENGINE, 'clients/truelinefinishes.com', RUN, 'work');
 const OUT = new URL('../src/data/articles.json', import.meta.url).pathname;
@@ -54,6 +64,10 @@ const HERO = { 'painting-and-decorating': 'victorian-hallway-0066', 'interior-pa
 
 const existing = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : [];
 const bySlug = new Map(existing.map((a) => [a.slug, a]));
+for (const s of new Set([...PUBLISH, ...REFRESH, ...bySlug.keys()])) {
+  if (await isRedirected(s)) throw new Error(`${s}: worker/redirects.js redirects this address, so it cannot be an article; nothing was written`);
+}
+for (const s of REFRESH) if (!bySlug.has(s)) throw new Error(`--refresh ${s}: no such article in src/data/articles.json; nothing was written`);
 const ranks = fs.readdirSync(DIR).map((f) => f.match(/^rank-(\d+)-article-out\.json$/)).filter(Boolean).map((m) => Number(m[1])).sort((a, b) => a - b);
 for (const n of ranks) {
   const read = (k) => JSON.parse(fs.readFileSync(path.join(DIR, `rank-${n}-${k}.json`), 'utf8'));
@@ -63,12 +77,14 @@ for (const n of ranks) {
   if (!HUBS.includes(hub)) throw new Error(`rank ${n}: unknown hub ${hub}`);
   const slug = String(out.slug).replace(/^\/|\/$/g, '');
   const prev = bySlug.get(slug);
+  if (await isRedirected(slug)) { console.log(`SKIP rank ${n} ${slug}: worker/redirects.js redirects this address`); continue; }
   // A page written by hand at build time is live and approved. An engine article that happens to share
   // its URL does not replace it: nothing is read, nothing is written, and the skip is loud.
   if (prev && HAND_WRITTEN.test(String(prev.engine?.runId)) && !REPLACE_HAND_WRITTEN.has(slug)) {
     console.log(`SKIP rank ${n} ${slug}: a hand-written live page (engine.runId "${prev.engine.runId}") is kept as it is; --replace-hand-written ${slug} replaces it, on the operator's word only`);
     continue;
   }
+  if (prev && !REFRESH.has(slug) && !REPLACE_HAND_WRITTEN.has(slug)) { console.log(`KEEP rank ${n} ${slug}: already on the site; its text is left as it is`); continue; }
   // Lift the engine's "Quick Answer" box out of the intro and into the site's Quick Rundown bullets.
   let rundown = [];
   let introHtml = out.introHtml;
