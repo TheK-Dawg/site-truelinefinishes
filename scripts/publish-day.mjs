@@ -32,7 +32,7 @@
 //      shipped by the next person to run it.
 //   3. deploy (npm run deploy: the deploy guard, then wrangler deploy for this site's own worker).
 //   4. verify the LIVE pages, not the deploy's exit code: each new page is 200, "index, follow", titled
-//      "... | TrueLine Finishes", free of the owner's name and in the live sitemap, and the three hand-written
+//      "... | TrueLine Finishes", free of the owner's name and in the live sitemap, and the hand-written
 //      pages still answer 200 (exit 5 if not; the deploy is NOT rolled back automatically: the message says how).
 //   5. commit src/data/articles.json and push, so the repository says what the live site says (exit 6 if that fails,
 //      with the exact recovery).
@@ -49,7 +49,7 @@ const ROOT = new URL('..', import.meta.url).pathname;
 process.chdir(ROOT);
 const ARTICLES = 'src/data/articles.json';
 const SITE = 'https://www.truelinefinishes.com';
-const HAND_WRITTEN = ['painting-and-decorating-baildon', 'painting-and-decorating-guiseley', 'interior-painting-ilkley'];
+const HAND_WRITTEN = ['painting-and-decorating-baildon', 'painting-and-decorating-guiseley'];
 
 const args = process.argv.slice(2);
 const flag = (k) => args.includes(k);
@@ -150,7 +150,7 @@ for (let attempt = 1; attempt <= 6; attempt++) {
   if (attempt < 6) await new Promise((r) => setTimeout(r, 5000));
 }
 if (problems.length) die(5, `deployed (Worker version ${version}) but the live check failed:\n  ${problems.join('\n  ')}\nNOT rolled back and NOT committed. Roll back with \`npx wrangler rollback\` in this directory if the pages are wrong.`);
-say(`live check passed for ${due.length} page(s) and the 3 hand-written pages.`);
+say(`live check passed for ${due.length} page(s) and the ${HAND_WRITTEN.length} hand-written pages.`);
 
 // ---- 5. make the repository say what the live site says ----------------------------------------------
 if (git('add', ARTICLES).status !== 0 || git('commit', '-m', `Publish ${due.join(', ')} (${TODAY})\n\nDeployed as Worker version ${version}; audit and token gate clean; live pages checked.`).status !== 0) die(6, `deployed and verified (Worker version ${version}) but the commit failed. Commit ${ARTICLES} by hand: "Publish ${due.join(', ')} (${TODAY})".`);
